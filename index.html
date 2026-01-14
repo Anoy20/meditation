@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meditation Timer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-box {
+      background: #020617;
+      padding: 32px 40px;
+      border-radius: 12px;
+      text-align: center;
+      width: 300px;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    #display {
+      font-size: 48px;
+      margin: 20px 0;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      background: #2563eb;
+      border: none;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secondary {
+      background: #334155;
+    }
+
+    button.secondary:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body>
+  <div class="timer-box">
+    <h1>Meditation Timer</h1>
+    <div id="display">00:00</div>
+
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button id="pauseBtn" class="secondary">Pause</button>
+      <button id="resetBtn" class="secondary">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    let seconds = 0;
+    let interval = null;
+    let running = false;
+
+    const display = document.getElementById("display");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.rate = 0.9;
+      msg.pitch = 1;
+      speechSynthesis.speak(msg);
+    }
+
+    function tick() {
+      seconds++;
+      display.textContent = formatTime(seconds);
+
+      // Every 60 seconds → announce
+      if (seconds % 60 === 0) {
+        const minutes = seconds / 60;
+        speak(`${minutes} minute${minutes > 1 ? "s" : ""} completed`);
+      }
+    }
+
+    startBtn.onclick = () => {
+      if (running) return;
+      running = true;
+      interval = setInterval(tick, 1000);
+    };
+
+    pauseBtn.onclick = () => {
+      running = false;
+      clearInterval(interval);
+    };
+
+    resetBtn.onclick = () => {
+      running = false;
+      clearInterval(interval);
+      seconds = 0;
+      display.textContent = "00:00";
+      speechSynthesis.cancel();
+    };
+  </script>
+</body>
+</html>
